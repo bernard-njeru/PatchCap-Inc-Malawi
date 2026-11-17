@@ -3,36 +3,36 @@ import { intro } from '../content/malawi'
 </script>
 
 <template>
-  <section id="services" class="section intro">
+  <section id="services" class="section section--paper intro">
     <div class="wrap">
-      <div class="intro__head">
-        <h2 v-reveal class="h2">
-          <span v-for="line in intro.titleLines" :key="line">{{ line }}</span>
-        </h2>
-        <p v-reveal class="intro__text">{{ intro.text }}</p>
+      <div v-reveal class="head">
+        <div>
+          <span class="tag">Our services</span>
+          <h2 class="h2">
+            <span v-for="line in intro.titleLines" :key="line" class="intro__line">{{ line }}</span>
+          </h2>
+        </div>
+        <p class="soft">{{ intro.text }}</p>
       </div>
 
       <ul class="cards">
         <li v-for="card in intro.cards" :key="card.number" v-reveal>
-          <a class="scard" :class="`scard--${card.tone}`" :href="card.href">
-            <span class="scard__top">
-              <span class="tag">{{ card.tag }}</span>
-              <span class="scard__number" aria-hidden="true">{{ card.number }}</span>
-            </span>
-
-            <!-- Photo with a notch cut out of its corner for the arrow button. -->
-            <span class="scard__media">
+          <a class="svc-card" :href="card.href">
+            <span class="svc-card__media">
               <img :src="card.image.src" :alt="card.image.alt" loading="lazy" decoding="async" />
-              <span class="scard__notch">
-                <span class="scard__go">
-                  <svg class="ico ico--follow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M6 18L18 6M8 6h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
+              <span class="svc-card__number">{{ card.number }}</span>
+            </span>
+            <span class="svc-card__body">
+              <span class="tag">{{ card.tag }}</span>
+              <strong class="svc-card__title">{{ card.title }}</strong>
+              <span class="svc-card__text">{{ card.text }}</span>
+              <span class="more">
+                How it works
+                <svg class="ico ico--follow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </span>
             </span>
-
-            <strong class="scard__title">{{ card.title }}</strong>
           </a>
         </li>
       </ul>
@@ -41,170 +41,110 @@ import { intro } from '../content/malawi'
 </template>
 
 <style scoped>
-.intro__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: clamp(1.5rem, 6vw, 5.5rem);
-  align-items: end;
-}
-
-.intro__head h2 span {
+.intro__line {
   display: block;
 }
 
 /* Second line set back, so the pair reads as statement and answer. */
-.intro__head h2 span + span {
+.intro__line + .intro__line {
   color: var(--grey);
-}
-
-.intro__text {
-  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
-  line-height: 1.5;
 }
 
 .cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
 }
 
 .cards li {
   display: flex;
 }
 
-/* ---------- service card ---------- */
-.scard {
-  --card-bg: var(--gold);
+/* ---------- service card: photo on top, words below ---------- */
+.svc-card {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: clamp(1.4rem, 2.6vw, 2.25rem);
-  border-radius: var(--r-xl);
-  background: var(--card-bg);
-  color: var(--ink);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
   text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.scard--ink {
-  --card-bg: var(--ink);
-  color: var(--on-ink);
+.svc-card:hover {
+  border-color: transparent;
+  box-shadow: 0 24px 48px -28px rgba(11, 19, 32, 0.45);
 }
 
-.scard__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.scard__number {
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 6vw, 5.5rem);
-  font-weight: 600;
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-}
-
-.scard__media {
+.svc-card__media {
   position: relative;
   display: block;
-  margin-top: 1.5rem;
   overflow: hidden;
-  border-radius: var(--r-lg);
   aspect-ratio: 16 / 9;
 }
 
-.scard__media img {
+.svc-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.scard:hover .scard__media img {
-  transform: scale(1.05);
+.svc-card:hover .svc-card__media img {
+  transform: scale(1.04);
 }
 
-.scard__notch {
-  --n: 22px;
+/* Service number on a solid tab in the photo's corner. */
+.svc-card__number {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: 0;
-  padding: 12px 0 0 12px;
-  border-top-left-radius: 36px;
-  background: var(--card-bg);
-}
-
-.scard__notch::before,
-.scard__notch::after {
-  content: '';
-  position: absolute;
-  width: var(--n);
-  height: var(--n);
-  background: radial-gradient(circle at 0 0, transparent calc(var(--n) - 0.5px), var(--card-bg) var(--n));
-}
-
-.scard__notch::before {
-  right: 0;
-  bottom: calc(100% - 0.5px);
-}
-
-.scard__notch::after {
-  right: calc(100% - 0.5px);
-  bottom: 0;
-}
-
-.scard__go {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--on-ink);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.scard--ink .scard__go {
-  background: var(--gold);
-  color: var(--ink);
-}
-
-.scard:hover .scard__go {
+  padding: 0.55rem 1rem;
+  border-top-right-radius: var(--r-sm);
   background: var(--blue);
   color: #fff;
-}
-
-.scard__go .ico {
-  width: 26px;
-  height: 26px;
-}
-
-.scard__title {
-  max-width: 17ch;
-  margin-top: 1.75rem;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.svc-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.4rem, 2.6vw, 2rem);
+}
+
+.svc-card__title {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.svc-card__text {
+  max-width: 30rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.svc-card .more {
+  margin-top: auto;
+  padding-top: 1.5rem;
 }
 
 @media (max-width: 860px) {
-  .intro__head,
   .cards {
     grid-template-columns: 1fr;
-  }
-
-  .scard {
-    border-radius: var(--r-lg);
-  }
-
-  .scard__media {
-    border-radius: var(--r-md);
   }
 }
 </style>

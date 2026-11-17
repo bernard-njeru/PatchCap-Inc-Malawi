@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 
 import '@fontsource-variable/inter'
-import '@fontsource-variable/outfit'
+import '@fontsource-variable/inter-tight'
 import './styles/base.css'
 
 import App from './App.vue'

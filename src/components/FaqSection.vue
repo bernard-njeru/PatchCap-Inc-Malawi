@@ -6,6 +6,7 @@ import { faq } from '../content/malawi'
   <section id="faq" class="section faq">
     <div class="wrap faq__grid">
       <div v-reveal class="faq__head">
+        <span class="tag">FAQ</span>
         <h2 class="h2">{{ faq.title }}</h2>
         <a class="btn btn--outline" href="#enquiry">Ask something else</a>
       </div>
@@ -26,10 +27,6 @@ import { faq } from '../content/malawi'
 </template>
 
 <style scoped>
-.faq {
-  padding-top: 0;
-}
-
 .faq__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -44,6 +41,7 @@ import { faq } from '../content/malawi'
 
 .faq__head h2 {
   max-width: 9ch;
+  margin-top: 1rem;
 }
 
 .faq__head .btn {
@@ -51,19 +49,11 @@ import { faq } from '../content/malawi'
 }
 
 .faq__list {
-  display: grid;
-  gap: 0.65rem;
+  border-top: 1px solid var(--line);
 }
 
 .faq__item {
-  border-radius: var(--r-md);
-  background: var(--paper);
-  transition: background-color 0.2s ease;
-}
-
-.faq__item[open] {
-  background: var(--ink);
-  color: var(--on-ink);
+  border-bottom: 1px solid var(--line);
 }
 
 summary {
@@ -71,10 +61,10 @@ summary {
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 1.35rem 1.4rem 1.35rem 1.75rem;
+  padding: 1.5rem 0;
   font-family: var(--font-display);
   font-size: clamp(1.15rem, 1.7vw, 1.35rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
   list-style: none;
@@ -85,15 +75,29 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+summary:hover {
+  color: var(--blue);
+}
+
 /* Plus that turns into a minus when the answer is open. */
 .faq__icon {
   position: relative;
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--ink);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--blue);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.faq__item[open] .faq__icon {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
 }
 
 .faq__icon::before,
@@ -102,8 +106,8 @@ summary::-webkit-details-marker {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 16px;
-  height: 2.5px;
+  width: 14px;
+  height: 2px;
   border-radius: 2px;
   background: currentColor;
   transform: translate(-50%, -50%);
@@ -120,7 +124,7 @@ summary::-webkit-details-marker {
 
 .faq__answer {
   max-width: 44rem;
-  padding: 0 1.75rem 1.75rem;
+  padding: 0 3.5rem 1.6rem 0;
 }
 
 .faq__answer p + p {

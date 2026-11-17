@@ -56,8 +56,6 @@ const year = new Date().getFullYear()
       </div>
     </div>
 
-    <!-- Oversized wordmark, cropped by the bottom of the page. -->
-    <div class="footer__mark" aria-hidden="true"><PatchCapLogo /></div>
   </footer>
 </template>
 
@@ -67,7 +65,7 @@ const year = new Date().getFullYear()
   --logo-accent: #000;
   --logo-word: #000;
   overflow: hidden;
-  padding-top: clamp(3.5rem, 7vw, 5.5rem);
+  padding-block: clamp(3.5rem, 7vw, 5.5rem) 2.5rem;
   color: var(--ink);
   font-size: 0.97rem;
 }
@@ -153,18 +151,6 @@ address em {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
-}
-
-.footer__mark {
-  --logo-mark: var(--ground-deep);
-  --logo-accent: var(--gold);
-  --logo-word: var(--ground-deep);
-  margin: clamp(2rem, 5vw, 3.5rem) var(--gutter) -4.5%;
-}
-
-.footer__mark :deep(svg) {
-  width: 100%;
-  height: auto;
 }
 
 @media (max-width: 900px) {

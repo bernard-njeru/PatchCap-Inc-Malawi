@@ -78,6 +78,7 @@ async function copy() {
     <div class="wrap">
       <div class="enquiry__grid">
         <div class="enquiry__lead">
+          <span v-reveal class="tag">Contact</span>
           <h2 v-reveal class="h2">{{ enquiry.title }}</h2>
           <p v-reveal class="enquiry__intro soft">{{ enquiry.intro }}</p>
 
@@ -222,6 +223,7 @@ async function copy() {
 
 .enquiry__lead h2 {
   max-width: 11ch;
+  margin-top: 1rem;
 }
 
 .enquiry__intro {
@@ -236,9 +238,10 @@ async function copy() {
   --logo-accent: var(--gold);
   margin-top: 2.5rem;
   padding: clamp(1.4rem, 2.5vw, 2rem);
+  border: 1px solid var(--line-on-ink);
   border-radius: var(--r-lg);
-  background: var(--gold);
-  color: var(--ink);
+  background: var(--ink-soft);
+  color: var(--on-ink);
 }
 
 .office__who {
@@ -251,10 +254,10 @@ async function copy() {
   display: grid;
   flex: none;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--ink);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  background: var(--blue);
 }
 
 .office__avatar :deep(svg) {
@@ -264,14 +267,15 @@ async function copy() {
 .office__who strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .office__who span {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  opacity: 0.7;
 }
 
 .office__list {
@@ -283,18 +287,21 @@ async function copy() {
   grid-template-columns: 4.25rem minmax(0, 1fr);
   gap: 1rem;
   padding-block: 0.95rem;
-  border-top: 1.5px solid rgba(11, 19, 32, 0.22);
+  border-top: 1px solid var(--line-on-ink);
 }
 
 .office__list li > span {
-  font-size: 0.9rem;
-  opacity: 0.75;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
 }
 
 .office__list a {
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 500;
+  font-size: 1.1rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -390,7 +397,7 @@ textarea {
   min-height: 52px;
   padding: 0.75rem 1rem;
   border: 1.5px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   background: var(--paper);
   color: var(--ink);
   font-size: 1rem;
@@ -461,7 +468,7 @@ textarea:focus {
   min-height: 46px;
   padding: 0.5rem 1.15rem;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--r-sm);
   font-family: var(--font-display);
   font-size: 0.98rem;
   font-weight: 500;
@@ -524,7 +531,7 @@ textarea:focus {
   margin: 1.25rem 0 0;
   padding: 1.15rem 1.3rem;
   overflow: auto;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   background: var(--paper);
   font-family: var(--font-body);
   font-size: 0.92rem;

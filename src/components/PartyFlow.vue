@@ -63,8 +63,8 @@ defineProps({
   --panel: var(--ink);
   --fg: var(--on-ink);
   --plain: var(--ground);
-  --solid: var(--blue);
-  --solid-fg: #fff;
+  --solid: var(--ink-soft);
+  --solid-fg: var(--on-ink);
   --rule: rgba(244, 244, 244, 0.5);
 }
 
@@ -72,7 +72,7 @@ defineProps({
   margin-bottom: 2.25rem;
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -99,12 +99,14 @@ defineProps({
   color: var(--ink);
 }
 
-.party--gold {
-  background: var(--gold);
-  color: var(--ink);
+/* Patch Cap Limited (Malawi): the one accent box in each diagram. */
+.party--accent {
+  background: var(--blue);
+  color: #fff;
 }
 
 .party--solid {
+  border: 1px solid var(--line-on-ink);
   background: var(--solid);
   color: var(--solid-fg);
 }

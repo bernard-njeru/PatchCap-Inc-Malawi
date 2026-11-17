@@ -63,31 +63,25 @@ export const sections = [
 ]
 
 export const hero = {
-  kicker: 'Patch Cap Limited · Lilongwe, Malawi',
   titleAccent: 'Cross-border',
   title: 'procurement and trade receivables solutions',
-  lede: 'Commercial infrastructure for Malawi businesses and their international suppliers.',
+  // Plain-language summary of the two services. "Buy ... and resell" is
+  // principal procurement; "buy unpaid invoices" is the receivables purchase.
+  lede: 'We buy goods overseas and resell them to Malawi businesses in kwacha. We also buy suppliers’ unpaid invoices.',
   primaryCta: { label: 'Discuss a transaction', href: '#enquiry' },
-  secondaryCta: { label: 'See the two services', href: '#services' },
-  // Service names shown on the hero image, as on the brochure cover.
-  labels: [
-    { label: 'Cross-border principal procurement', href: '#procurement' },
-    { label: 'Purchase of qualifying trade receivables', href: '#receivables' },
-  ],
-  // Text on the round badge in the "Who we work with" section.
-  badge: 'Patch Cap Limited • Lilongwe • Malawi • ',
+  // Dark panel at the bottom of the hero. Facts from the brochure only.
+  panel: {
+    title: 'Patch Cap Limited',
+    subtitle: 'Area 13, Lilongwe, Malawi',
+    facts: [
+      { icon: 'shield-check', title: 'Reviewed', text: 'Each transaction, individually' },
+      { icon: 'file-text', title: 'Documented', text: 'Defined roles and contracts' },
+      { icon: 'banknote', title: 'Priced in MWK', text: 'Agreed fixed price for goods' },
+    ],
+  },
+  // Card at the bottom right, linking to the two services.
+  card: { value: '02', label: 'Defined services', href: '#services' },
 }
-
-// Goods named in the brochure as suitable procurement requirements.
-export const marquee = [
-  'Industrial machinery',
-  'Manufacturing inputs',
-  'Agricultural equipment',
-  'Medical and laboratory equipment',
-  'Technology and telecommunications',
-  'Spare parts and components',
-  'Raw materials',
-]
 
 export const intro = {
   titleLines: ['Cross-border capability.', 'Commercial execution.'],
@@ -97,16 +91,16 @@ export const intro = {
       number: '01',
       tag: 'For Malawi businesses',
       title: 'Cross-border principal procurement',
+      text: 'Goods bought from approved international suppliers and resold to you at a fixed MWK price.',
       href: '#procurement',
-      tone: 'gold',
       image: { src: truck, alt: 'Container truck on a rural highway' },
     },
     {
       number: '02',
       tag: 'For international suppliers',
       title: 'Purchase of qualifying trade receivables',
+      text: 'An existing receivable from an eligible Malawi business, purchased at an agreed value.',
       href: '#receivables',
-      tone: 'ink',
       image: { src: documents, alt: 'Two people exchanging a document folder across a desk' },
     },
   ],
@@ -138,7 +132,7 @@ export const services = [
       title: 'Who contracts with whom',
       parties: [
         { name: 'International Supplier', role: 'Contractual seller', tone: 'plain' },
-        { name: 'Patch Cap Limited (Malawi)', role: 'Purchaser and reseller', tone: 'gold' },
+        { name: 'Patch Cap Limited (Malawi)', role: 'Purchaser and reseller', tone: 'accent' },
         { name: 'Malawi Customer', role: 'Purchaser / importer', tone: 'solid' },
       ],
       links: [{ forward: 'Sale of goods' }, { forward: 'Separate resale' }],
@@ -146,7 +140,7 @@ export const services = [
     },
     aside: {
       style: 'chips',
-      tone: 'paper',
+      tone: 'ground',
       title: 'Goods may include',
       items: [
         { icon: 'cog', label: 'Industrial machinery' },
@@ -170,7 +164,7 @@ export const services = [
         ],
       },
       {
-        tone: 'gold',
+        tone: 'paper',
         title: 'The customer’s role',
         items: [
           'Provides product and supplier details',
@@ -206,7 +200,7 @@ export const services = [
       title: 'How ownership and payment move',
       parties: [
         { name: 'International Supplier', role: 'Seller of the existing payment right', tone: 'plain' },
-        { name: 'Patch Cap Limited (Malawi)', role: 'Purchaser and new owner', tone: 'gold' },
+        { name: 'Patch Cap Limited (Malawi)', role: 'Purchaser and new owner', tone: 'accent' },
         { name: 'Malawi Customer', role: 'Debtor acknowledges assignment', tone: 'solid' },
       ],
       links: [
@@ -216,7 +210,7 @@ export const services = [
     },
     aside: {
       style: 'checks',
-      tone: 'ground',
+      tone: 'ink-soft',
       title: 'A qualifying receivable is ordinarily',
       items: [
         'Existing, not future or speculative',
@@ -231,7 +225,7 @@ export const services = [
     },
     panels: [
       {
-        tone: 'gold',
+        tone: 'ink-soft',
         title: 'An outright purchase',
         text: 'Patch Cap Limited (Malawi) buys a payment right that already exists, becomes its owner and collects it for its own account.',
       },
@@ -248,6 +242,7 @@ export const services = [
 export const audience = {
   tag: 'Who we work with',
   title: 'Corporate and institutional counterparties',
+  text: 'Businesses with genuine, documented cross-border requirements.',
   groups: [
     { icon: 'ship', label: 'Importers' },
     { icon: 'factory', label: 'Manufacturers' },

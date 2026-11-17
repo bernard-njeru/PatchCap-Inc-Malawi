@@ -10,24 +10,25 @@ const pad = (n) => String(n).padStart(2, '0')
 </script>
 
 <template>
-  <section
-    :id="service.id"
-    class="section svc"
-    :class="{ sheet: service.theme === 'dark', 'on-ink': service.theme === 'dark', 'svc--dark': service.theme === 'dark' }"
-  >
+  <section :id="service.id" class="section svc" :class="{ 'sheet on-ink svc--dark': service.theme === 'dark' }">
     <div class="wrap">
-      <div class="svc__head">
-        <div v-reveal>
+      <div v-reveal class="head">
+        <div>
           <span class="tag">Service {{ service.number }}</span>
           <h2 class="h2">{{ service.title }}</h2>
         </div>
-        <div v-reveal class="svc__intro">
-          <p class="svc__lead">{{ service.lead }}</p>
-          <a class="btn" :class="{ 'btn--gold': service.theme === 'dark' }" href="#enquiry">Discuss this service</a>
+        <div>
+          <p class="svc__lead soft">{{ service.lead }}</p>
+          <a class="btn" :class="{ 'btn--accent': service.theme === 'dark' }" href="#enquiry">
+            Discuss this service
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
         </div>
       </div>
 
-      <!-- Five steps as one track: icon first, a few words under it. -->
+      <!-- Five steps as one numbered track: icon, a few words. -->
       <ol class="steps">
         <li v-for="(step, index) in service.steps" :key="step.title" v-reveal class="step">
           <span class="step__top">
@@ -72,94 +73,103 @@ const pad = (n) => String(n).padStart(2, '0')
 </template>
 
 <style scoped>
-.svc__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(1.5rem, 6vw, 5.5rem);
-  align-items: end;
-}
-
-.svc__head h2 {
-  margin-top: 1.5rem;
-}
-
 .svc__lead {
-  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
-  line-height: 1.5;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  line-height: 1.55;
 }
 
-.svc__intro .btn {
+.head .btn {
   margin-top: 1.5rem;
 }
 
 /* ---------- steps ---------- */
 .steps {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-
-/* A line running behind the cards shows through the gaps as connectors. */
-.steps::before {
-  content: '';
-  position: absolute;
-  left: 3rem;
-  right: 3rem;
-  top: calc(1.4rem + 32px);
-  border-top: 2px dashed var(--gold);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  counter-reset: step;
 }
 
 .step {
   position: relative;
-  padding: 1.4rem 1.3rem 1.5rem;
+  padding: 1.35rem 1.25rem 1.5rem;
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--paper);
 }
 
 .svc--dark .step {
+  border-color: var(--line-on-ink);
   background: var(--ink-soft);
+}
+
+/* Small arrow in the gap pointing to the next step. */
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(1.35rem + 20px);
+  right: calc(-0.375rem - 4px);
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--blue);
+  border-right: 2px solid var(--blue);
+  transform: rotate(45deg);
+}
+
+.svc--dark .step:not(:last-child)::after {
+  border-color: var(--gold);
 }
 
 .step__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
 }
 
 .step__icon {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 1.5rem;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--blue-tint);
+  color: var(--blue);
+  font-size: 1.15rem;
+}
+
+.svc--dark .step__icon {
+  background: rgba(244, 244, 244, 0.07);
+  color: var(--gold);
 }
 
 .step__number {
+  color: var(--muted);
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 500;
-  opacity: 0.5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.svc--dark .step__number {
+  color: rgba(244, 244, 244, 0.5);
 }
 
 .step h3 {
-  margin-top: 1.2rem;
-  font-size: 1.25rem;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  margin-top: 1.1rem;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .step p {
-  margin-top: 0.5rem;
-  font-size: 0.93rem;
+  margin-top: 0.45rem;
+  font-size: 0.92rem;
   line-height: 1.45;
 }
 
-/* ---------- diagram + bento ---------- */
+/* ---------- diagram + panels ---------- */
 .svc__flow {
   margin-top: 1.25rem;
 }
@@ -173,54 +183,44 @@ const pad = (n) => String(n).padStart(2, '0')
 
 .card__statement {
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
-  font-weight: 400;
-  line-height: 1.3;
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.35;
   letter-spacing: -0.01em;
 }
 
 .card__footer {
-  padding-top: 1.15rem;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
   font-weight: 600;
 }
 
-@media (max-width: 1020px) {
-  .svc__head {
-    grid-template-columns: 1fr;
-  }
+/* One column of tiles inside the narrow aside card. */
+.svc__bento .chips {
+  grid-template-columns: 1fr 1fr;
+}
 
+@media (max-width: 1020px) {
   /* Stacked rows: icon on the left, words on the right. */
   .steps {
     grid-template-columns: 1fr;
-    gap: 0.6rem;
-  }
-
-  .steps::before {
-    left: calc(1.1rem + 26px);
-    right: auto;
-    top: 2rem;
-    bottom: 2rem;
-    border-top: 0;
-    border-left: 2px dashed var(--gold);
+    gap: 0.5rem;
   }
 
   .step {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 1.1rem;
+    column-gap: 1rem;
     align-items: center;
-    padding: 1.1rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .step:not(:last-child)::after {
+    display: none;
   }
 
   .step__top {
     grid-row: 1 / span 2;
-  }
-
-  .step__icon {
-    width: 52px;
-    height: 52px;
-    font-size: 1.25rem;
   }
 
   .step__number {
@@ -230,12 +230,11 @@ const pad = (n) => String(n).padStart(2, '0')
   .step h3 {
     align-self: end;
     margin-top: 0;
-    font-size: 1.15rem;
   }
 
   .step p {
     align-self: start;
-    margin-top: 0.25rem;
+    margin-top: 0.2rem;
   }
 
   .svc__bento {
@@ -249,6 +248,10 @@ const pad = (n) => String(n).padStart(2, '0')
 
 @media (max-width: 680px) {
   .svc__bento {
+    grid-template-columns: 1fr;
+  }
+
+  .svc__bento .chips {
     grid-template-columns: 1fr;
   }
 }
