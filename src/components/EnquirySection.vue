@@ -1,60 +1,49 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { contact, enquiry, site } from '../content/malawi'
-import PatchCapLogo from './PatchCapLogo.vue'
+import AppIcon from './AppIcon.vue'
+import MalawiFlag from './MalawiFlag.vue'
+import RichTitle from './RichTitle.vue'
+
+// On the contact page this section is the page itself, so its title is the h1.
+defineProps({ headingLevel: { type: String, default: 'h2' } })
 
 // There is no server behind this page. Submitting the form composes an email
 // in the visitor's own mail app, addressed to the Malawi office. Nothing leaves
 // the browser until the visitor presses send.
 const form = reactive({
-  name: '',
-  business: '',
+  first: '',
+  last: '',
   email: '',
+  dial: enquiry.dialCodes[0].code,
   phone: '',
-  partyType: enquiry.partyTypes[0],
-  service: enquiry.serviceOptions[0],
-  description: '',
-  supplier: '',
-  value: '',
-  timing: '',
+  message: '',
 })
 
 const composed = ref(false)
 const copied = ref(false)
 
-const block = (rows) =>
-  rows
-    .filter(([, value]) => value && value.trim())
-    .map(([label, value]) => `${label}: ${value.trim()}`)
-    .join('\n')
+const fullName = computed(() => [form.first, form.last].map((v) => v.trim()).filter(Boolean).join(' '))
 
 const message = computed(() =>
   [
-    `Initial enquiry for ${site.entityFull}`,
-    block([
-      ['Name', form.name],
-      ['Business (full legal name)', form.business],
-      ['Enquiring as', form.partyType],
-      ['Email', form.email],
-      ['Phone', form.phone],
-    ]),
-    block([
-      ['Proposed service', form.service],
-      ['Commercial requirement', form.description],
-      ['International supplier and jurisdiction', form.supplier],
-      ['Estimated value and currency', form.value],
-      ['Expected timing', form.timing],
-    ]),
+    `Enquiry for ${site.entityFull}`,
+    [
+      `Name: ${fullName.value}`,
+      `Email: ${form.email.trim()}`,
+      form.phone.trim() ? `Phone: ${form.dial} ${form.phone.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    form.message.trim(),
   ]
     .filter(Boolean)
     .join('\n\n'),
 )
 
-const subject = computed(() => `Transaction enquiry: ${form.service} (${form.business.trim()})`)
-
 const mailto = computed(
   () =>
-    `mailto:${contact.email}?subject=${encodeURIComponent(subject.value)}&body=${encodeURIComponent(message.value)}`,
+    `mailto:${contact.email}?subject=${encodeURIComponent(`Enquiry from ${fullName.value}`)}&body=${encodeURIComponent(message.value)}`,
 )
 
 function submit() {
@@ -74,307 +63,239 @@ async function copy() {
 </script>
 
 <template>
-  <section id="enquiry" class="section sheet on-ink enquiry">
-    <div class="wrap">
-      <div class="enquiry__grid">
-        <div class="enquiry__lead">
-          <span v-reveal class="tag">Contact</span>
-          <h2 v-reveal class="h2">{{ enquiry.title }}</h2>
-          <p v-reveal class="enquiry__intro soft">{{ enquiry.intro }}</p>
+  <section id="enquiry" class="section enquiry">
+    <div class="wrap enquiry__grid">
+      <!-- ---------- left: how to reach us ---------- -->
+      <div class="enquiry__lead">
+        <span v-reveal class="label"><AppIcon name="mail" :stroke="2" />{{ enquiry.label }}</span>
+        <RichTitle v-reveal :as="headingLevel" class="enquiry__title" :text="enquiry.title" />
+        <p v-reveal class="enquiry__intro">{{ enquiry.intro }}</p>
 
-          <!-- ---------- contact card ---------- -->
-          <aside v-reveal class="office">
-            <div class="office__who">
-              <span class="office__avatar" aria-hidden="true"><PatchCapLogo mark /></span>
-              <div>
-                <strong>{{ contact.name }}</strong>
-                <span>{{ contact.role }}</span>
-              </div>
-            </div>
+        <ul v-reveal class="reach">
+          <li>
+            <span class="reach__icon"><AppIcon name="mail" :stroke="2" /></span>
+            <span>
+              <span class="reach__label">Email:</span>
+              <a :href="`mailto:${contact.email}`">{{ contact.email }}</a>
+            </span>
+          </li>
+          <li>
+            <span class="reach__icon"><AppIcon name="phone" :stroke="2" /></span>
+            <span>
+              <span class="reach__label">Phone:</span>
+              <a :href="contact.phoneHref">{{ contact.phoneDisplay }}</a>
+            </span>
+          </li>
+          <li>
+            <span class="reach__icon"><AppIcon name="map-pin" :stroke="2" /></span>
+            <span>
+              <span class="reach__label">Location:</span>
+              <a :href="contact.mapUrl" target="_blank" rel="noopener">{{ contact.address.join(', ') }}</a>
+              <span class="reach__note">{{ contact.landmark }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
 
-            <ul class="office__list">
-              <li>
-                <span>Call</span>
-                <a :href="contact.phoneHref">{{ contact.phoneDisplay }}</a>
-              </li>
-              <li>
-                <span>Email</span>
-                <a :href="`mailto:${contact.email}`">{{ contact.email }}</a>
-              </li>
-              <li>
-                <span>Visit</span>
-                <address>
-                  {{ site.entity }}, {{ contact.address.join(', ') }}
-                  <em>({{ contact.landmark }})</em>
-                  <a :href="contact.mapUrl" target="_blank" rel="noopener">Open in maps</a>
-                </address>
-              </li>
-            </ul>
-          </aside>
+      <!-- ---------- right: the form ---------- -->
+      <div v-reveal class="form-card">
+        <div v-if="composed" class="composed" role="status">
+          <h3>Ready to send</h3>
+          <p>
+            If your mail app did not open, copy this and send it to
+            <a :href="`mailto:${contact.email}`">{{ contact.email }}</a>.
+          </p>
+          <pre class="composed__text">{{ message }}</pre>
+          <div class="composed__actions">
+            <button class="submit" type="button" @click="copy">{{ copied ? 'Copied' : 'Copy text' }}</button>
+            <a class="ghost" :href="mailto">Open email</a>
+            <button class="ghost" type="button" @click="composed = false">Edit</button>
+          </div>
         </div>
 
-        <!-- ---------- form ---------- -->
-        <div v-reveal class="form-card">
-          <h3>{{ enquiry.formTitle }}</h3>
-          <p class="form-card__intro">{{ enquiry.formIntro }}</p>
+        <form v-else class="form" @submit.prevent="submit">
+          <label class="field">
+            <span>First name<i>*</i></span>
+            <input v-model="form.first" type="text" name="first" autocomplete="given-name" placeholder="First name" required />
+          </label>
+          <label class="field">
+            <span>Last name<i>*</i></span>
+            <input v-model="form.last" type="text" name="last" autocomplete="family-name" placeholder="Last name" required />
+          </label>
+          <label class="field field--wide">
+            <span>Work email<i>*</i></span>
+            <input v-model="form.email" type="email" name="email" autocomplete="email" placeholder="Enter email" required />
+          </label>
 
-          <div v-if="composed" class="composed" role="status">
-            <h4>Ready to send</h4>
-            <p>
-              If your mail app did not open, copy this and send it to
-              <a :href="`mailto:${contact.email}`">{{ contact.email }}</a>.
-            </p>
-            <pre class="composed__text">{{ message }}</pre>
-            <div class="composed__actions">
-              <button class="btn" type="button" @click="copy">
-                {{ copied ? 'Copied' : 'Copy text' }}
-              </button>
-              <a class="btn btn--outline" :href="mailto">Open email</a>
-              <button class="btn btn--outline" type="button" @click="composed = false">Edit</button>
+          <div class="field field--wide">
+            <label for="enquiry-phone">Phone number<i>*</i></label>
+            <div class="phone">
+              <span class="phone__code">
+                <span class="phone__flag" aria-hidden="true">
+                  <MalawiFlag v-if="form.dial === '+265'" />
+                  <AppIcon v-else name="globe" :stroke="2" />
+                </span>
+                <span class="phone__shown" aria-hidden="true">{{ form.dial }}</span>
+                <svg class="phone__chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" /></svg>
+                <!-- The real select sits invisibly on top, so the whole area opens it. -->
+                <select v-model="form.dial" aria-label="Country dialling code">
+                  <option v-for="c in enquiry.dialCodes" :key="c.code + c.country" :value="c.code">
+                    {{ c.country }} {{ c.code }}
+                  </option>
+                </select>
+              </span>
+              <input
+                id="enquiry-phone"
+                v-model="form.phone"
+                type="tel"
+                name="phone"
+                autocomplete="tel-national"
+                placeholder="Enter phone number"
+                required
+              />
             </div>
           </div>
 
-          <form v-else class="form" @submit.prevent="submit">
-            <div class="choice" role="radiogroup" aria-labelledby="party-label">
-              <span id="party-label" class="choice__label">I am a</span>
-              <div class="choice__options">
-                <label v-for="type in enquiry.partyTypes" :key="type" class="pill">
-                  <input v-model="form.partyType" type="radio" name="partyType" :value="type" />
-                  <span>{{ type }}</span>
-                </label>
-              </div>
-            </div>
+          <label class="field field--wide">
+            <span>Message<i>*</i></span>
+            <textarea v-model="form.message" name="message" rows="5" :placeholder="enquiry.messagePlaceholder" required></textarea>
+          </label>
 
-            <div class="fields">
-              <label class="field">
-                <span>Name</span>
-                <input v-model="form.name" type="text" name="name" autocomplete="name" required />
-              </label>
-              <label class="field">
-                <span>Business legal name</span>
-                <input v-model="form.business" type="text" name="business" autocomplete="organization" required />
-              </label>
-              <label class="field">
-                <span>Email</span>
-                <input v-model="form.email" type="email" name="email" autocomplete="email" required />
-              </label>
-              <label class="field">
-                <span>Phone <em>optional</em></span>
-                <input v-model="form.phone" type="tel" name="phone" autocomplete="tel" placeholder="+265" />
-              </label>
-              <label class="field field--wide">
-                <span>Service</span>
-                <select v-model="form.service" name="service">
-                  <option v-for="option in enquiry.serviceOptions" :key="option">{{ option }}</option>
-                </select>
-              </label>
-              <label class="field field--wide">
-                <span>Requirement</span>
-                <textarea
-                  v-model="form.description"
-                  name="description"
-                  rows="3"
-                  required
-                  placeholder="The goods, supplier invoice or underlying transaction"
-                ></textarea>
-              </label>
-              <label class="field field--wide">
-                <span>Supplier and country <em>optional</em></span>
-                <input v-model="form.supplier" type="text" name="supplier" />
-              </label>
-              <label class="field">
-                <span>Value and currency <em>optional</em></span>
-                <input v-model="form.value" type="text" name="value" />
-              </label>
-              <label class="field">
-                <span>Timing <em>optional</em></span>
-                <input v-model="form.timing" type="text" name="timing" />
-              </label>
-            </div>
-
-            <div class="form__submit">
-              <button class="btn" type="submit">
-                Prepare email
-                <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M6 18L18 6M8 6h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <p>Opens in your mail app. Nothing is sent until you press send.</p>
-            </div>
-          </form>
-        </div>
+          <div class="field--wide form__submit">
+            <button class="submit" type="submit">Submit</button>
+            <p>Opens in your mail app. Nothing is sent until you press send.</p>
+          </div>
+        </form>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+.enquiry {
+  background: var(--paper);
+}
+
 .enquiry__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
 }
 
-.enquiry__lead {
-  position: sticky;
-  top: calc(var(--header-h) + 32px);
+/* ---------- left ---------- */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(15, 42, 74, 0.06);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
-.enquiry__lead h2 {
-  max-width: 11ch;
-  margin-top: 1rem;
+.label .app-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--blue);
+}
+
+.enquiry__title {
+  max-width: 12ch;
+  margin-top: 1.5rem;
+  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
 
 .enquiry__intro {
-  max-width: 32rem;
-  margin-top: 1.5rem;
-  font-size: 1.08rem;
+  max-width: 28rem;
+  margin-top: 1.4rem;
+  color: var(--muted);
+  font-size: clamp(1.02rem, 1.4vw, 1.2rem);
+  line-height: 1.6;
 }
 
-/* ---------- contact card ---------- */
-.office {
-  --logo-mark: var(--on-ink);
-  --logo-accent: var(--gold);
+.reach {
+  display: grid;
+  gap: 1.5rem;
   margin-top: 2.5rem;
-  padding: clamp(1.4rem, 2.5vw, 2rem);
-  border: 1px solid var(--line-on-ink);
-  border-radius: var(--r-lg);
-  background: var(--ink-soft);
-  color: var(--on-ink);
 }
 
-.office__who {
+.reach li {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.1rem;
 }
 
-.office__avatar {
+.reach__icon {
   display: grid;
   flex: none;
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: var(--r-md);
-  background: var(--blue);
+  border-radius: 12px;
+  background: var(--blue-tint);
+  color: var(--blue);
 }
 
-.office__avatar :deep(svg) {
-  height: 34px;
+.reach__icon .app-icon {
+  width: 24px;
+  height: 24px;
 }
 
-.office__who strong {
+.reach__label {
   display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.reach a {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.office__who span {
-  font-size: 0.92rem;
-  opacity: 0.7;
-}
-
-.office__list {
-  margin-top: 1.5rem;
-}
-
-.office__list li {
-  display: grid;
-  grid-template-columns: 4.25rem minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 0.95rem;
-  border-top: 1px solid var(--line-on-ink);
-}
-
-.office__list li > span {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-.office__list a {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
   font-weight: 600;
   letter-spacing: -0.01em;
+  line-height: 1.35;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.office__list a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+.reach a:hover {
+  color: var(--blue);
 }
 
-address {
-  font-style: normal;
-  line-height: 1.5;
-}
-
-address em {
+.reach__note {
   display: block;
-  margin: 0.15rem 0 0.5rem;
-  color: inherit;
-  font-size: 0.9rem;
-  font-style: italic;
-  opacity: 0.8;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
-address a {
-  text-decoration: underline !important;
-  text-decoration-thickness: 2px !important;
-  text-underline-offset: 4px;
-}
-
-/* ---------- form ---------- */
+/* ---------- form card ---------- */
 .form-card {
-  padding: clamp(1.5rem, 3.5vw, 2.75rem);
-  border-radius: var(--r-lg);
-  background: var(--ground);
-  color: var(--ink);
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #f8fafd;
 }
 
-.form-card :focus-visible {
-  outline-color: var(--blue);
-}
-
-.form-card h3 {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-}
-
-.form-card__intro {
-  margin-top: 0.7rem;
-  opacity: 0.74;
-}
-
-em {
-  margin-left: 0.3rem;
-  color: var(--grey);
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-style: normal;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.fields {
+.form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.4rem 1.25rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .field--wide {
@@ -382,23 +303,23 @@ em {
 }
 
 .field > span,
-.choice__label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.35;
+.field > label {
+  font-size: 1rem;
+  font-weight: 500;
 }
 
-input[type='text'],
-input[type='email'],
-input[type='tel'],
-select,
+.field i {
+  font-style: normal;
+}
+
+input,
 textarea {
   width: 100%;
   min-height: 52px;
   padding: 0.75rem 1rem;
-  border: 1.5px solid transparent;
-  border-radius: var(--r-sm);
-  background: var(--paper);
+  border: 1px solid #dfe3eb;
+  border-radius: 10px;
+  background: #fff;
   color: var(--ink);
   font-size: 1rem;
   transition:
@@ -408,131 +329,165 @@ textarea {
 
 textarea {
   resize: vertical;
+  min-height: 150px;
   line-height: 1.5;
 }
 
-select {
-  appearance: none;
-  padding-right: 2.75rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none'%3E%3Cpath d='M5 8l5 5 5-5' stroke='%230b1320' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-}
-
 ::placeholder {
-  color: #9a9a9a;
-}
-
-input:hover,
-select:hover,
-textarea:hover {
-  border-color: rgba(11, 19, 32, 0.3);
+  color: #8a93a3;
 }
 
 input:focus,
-select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 4px rgba(240, 173, 12, 0.45);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(53, 81, 241, 0.16);
 }
 
-.form {
-  margin-top: 1.75rem;
-}
-
-.fields {
-  margin-top: 1.25rem;
-}
-
-.choice__options {
+/* Phone: a dialling-code picker joined to the number. */
+.phone {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.6rem;
+  border: 1px solid #dfe3eb;
+  border-radius: 10px;
+  background: #fff;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.pill {
+.phone:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(53, 81, 241, 0.16);
+}
+
+.phone input {
+  min-width: 0;
+  border: 0;
+  box-shadow: none !important;
+}
+
+.phone__code {
   position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.9rem;
+  border-right: 1px solid #dfe3eb;
+}
+
+.phone__code select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
   cursor: pointer;
 }
 
-.pill input {
-  position: absolute;
-  opacity: 0;
+.phone__flag {
+  display: block;
+  width: 22px;
+  color: var(--muted);
 }
 
-.pill span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0.5rem 1.15rem;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--r-sm);
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 500;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+.phone__flag :deep(.mw-flag) {
+  border-radius: 2px;
+  box-shadow: none;
 }
 
-.pill:hover span {
-  background: var(--paper);
+.phone__flag .app-icon {
+  width: 18px;
+  height: 18px;
 }
 
-.pill input:checked + span {
-  background: var(--ink);
-  color: var(--on-ink);
+.phone__chev {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.pill input:focus-visible + span {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
+.phone__code:has(select:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 10px 0 0 10px;
 }
 
+/* ---------- submit ---------- */
 .form__submit {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem 1.25rem;
-  margin-top: 2rem;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.25rem;
 }
 
 .form__submit p {
   flex: 1 1 14rem;
-  color: var(--grey);
-  font-size: 0.88rem;
-  line-height: 1.45;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.submit {
+  min-height: 50px;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -8px rgba(53, 81, 241, 0.7);
+  transition: background-color 0.2s ease;
+}
+
+.submit:hover {
+  background: var(--blue-deep);
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 1.3rem;
+  border: 1px solid #dfe3eb;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 /* ---------- composed state ---------- */
-.composed {
-  margin-top: 1.75rem;
-}
-
-.composed h4 {
-  font-size: 1.35rem;
+.composed h3 {
+  font-size: 1.5rem;
 }
 
 .composed p {
   margin-top: 0.6rem;
 }
 
-.composed a:not(.btn) {
+.composed a:not(.ghost) {
+  color: var(--blue);
   font-weight: 600;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--gold);
-  text-underline-offset: 4px;
 }
 
 .composed__text {
   max-height: 320px;
   margin: 1.25rem 0 0;
-  padding: 1.15rem 1.3rem;
+  padding: 1.1rem 1.25rem;
   overflow: auto;
-  border-radius: var(--r-sm);
-  background: var(--paper);
+  border: 1px solid #dfe3eb;
+  border-radius: 10px;
+  background: #fff;
   font-family: var(--font-body);
   font-size: 0.92rem;
   line-height: 1.55;
@@ -547,30 +502,20 @@ textarea:focus {
   margin-top: 1.25rem;
 }
 
-.composed__actions .btn {
-  min-height: 50px;
-  padding-inline: 1.4rem;
-  font-size: 0.98rem;
-}
-
-@media (max-width: 980px) {
+@media (max-width: 960px) {
   .enquiry__grid {
     grid-template-columns: 1fr;
-  }
-
-  .enquiry__lead {
-    position: static;
   }
 }
 
 @media (max-width: 560px) {
-  .fields {
+  .form {
     grid-template-columns: 1fr;
   }
 
-  .office__list li {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
+  .reach__icon {
+    width: 48px;
+    height: 48px;
   }
 }
 </style>

@@ -1,6 +1,6 @@
 # Patch Cap Malawi landing page
 
-Single-page site for Patch Cap Limited (Malawi), built with Vue 3 and Vite.
+Site for Patch Cap Limited (Malawi), built with Vue 3 and Vite. It has two pages: the landing page (`index.html`, `src/App.vue`) and the contact page with the enquiry form (`contact.html`, `src/ContactPage.vue`).
 
 ## Run it
 
@@ -21,10 +21,11 @@ The build uses relative asset paths, so `dist/` can be hosted at a domain root o
 | `src/styles/base.css` | Brand colours, fonts and shared styles. |
 | `src/components/` | One component per page section. |
 | `src/assets/images/` | Optimised WebP images taken from the services brochure. |
+| `src/art/` | Isometric illustrations drawn in code (`iso.js` kit, `objects.js`, `scenes.js`) and the dotted world map data. |
 
 ## Copy rules
 
-The copy follows the public services brochure. Before changing it, read the wording rules at the top of
+The copy follows the public services brochure (`Patch_Cap_Malawi_IC.pdf`). The internal four-stream brief is not a source for page copy. Before changing it, read the wording rules at the top of
 `src/content/malawi.js`. In short:
 
 - Name "Patch Cap Limited (Malawi)" wherever the text says who contracts, buys, owns or is paid.

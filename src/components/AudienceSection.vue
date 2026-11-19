@@ -1,216 +1,198 @@
 <script setup>
+// Who we work with: every group as a card in one strip that slides slowly
+// from left to right and loops. Photo cards use brochure photos; groups
+// without a photo get a navy icon card.
+//
+// The strip is drawn twice in a row so the loop is seamless; the copy is
+// hidden from screen readers. It pauses on hover, and for people whose
+// device asks for less motion it stays still and scrolls by hand instead.
 import AppIcon from './AppIcon.vue'
+import RichTitle from './RichTitle.vue'
 import { audience } from '../content/malawi'
-import factory1800 from '../assets/images/factory-wide-1800.webp'
-import factory900 from '../assets/images/factory-wide-900.webp'
+
+// Brochure photos, cropped to portrait (src/assets/images/who-*.webp).
+const photos = import.meta.glob('../assets/images/who-*.webp', { eager: true, import: 'default' })
+const photo = (name, w) => photos[`../assets/images/who-${name}-${w}.webp`]
 </script>
 
 <template>
-  <section id="who" class="who">
-    <!-- Full-width photo band with the counterparties over it. -->
-    <div class="band on-ink">
-      <img
-        class="band__photo"
-        :src="factory1800"
-        :srcset="`${factory900} 900w, ${factory1800} 1800w`"
-        sizes="100vw"
-        width="1800"
-        height="764"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-      <div class="wrap band__inner">
-        <div v-reveal class="band__copy">
-          <span class="tag">{{ audience.tag }}</span>
-          <h2 class="h2">{{ audience.title }}</h2>
-          <p class="soft">{{ audience.text }}</p>
-        </div>
-        <ul v-reveal class="band__list">
-          <li v-for="group in audience.groups" :key="group.label">
-            <AppIcon :name="group.icon" />
-            <span>{{ group.label }}</span>
+  <section id="who" class="section who">
+    <div class="wrap">
+      <RichTitle v-reveal class="h2" :text="audience.title" />
+    </div>
+
+    <div class="marquee">
+      <div class="marquee__track">
+        <ul v-for="copy in 2" :key="copy" class="marquee__set" :aria-hidden="copy === 2 ? 'true' : undefined">
+          <li v-for="item in audience.groups" :key="item.label" class="who-card" :class="{ 'who-card--icon': !item.image }">
+            <template v-if="item.image">
+              <img
+                :src="photo(item.image, 800)"
+                :srcset="`${photo(item.image, 480)} 480w, ${photo(item.image, 800)} 800w`"
+                sizes="300px"
+                :alt="copy === 1 ? item.alt : ''"
+                loading="lazy"
+                width="800"
+                height="1000"
+              />
+            </template>
+            <span v-else class="who-card__icon"><AppIcon :name="item.icon" :stroke="1.6" /></span>
+            <span class="who-card__text">
+              <strong>{{ item.label }}</strong>
+              <span>{{ item.note }}</span>
+            </span>
           </li>
         </ul>
       </div>
-    </div>
-
-    <div class="wrap who__cards">
-      <article v-reveal class="card card--paper">
-        <h3>{{ audience.assesses.title }}</h3>
-        <ul class="icons">
-          <li v-for="item in audience.assesses.items" :key="item.label">
-            <span class="icons__box"><AppIcon :name="item.icon" /></span>
-            {{ item.label }}
-          </li>
-        </ul>
-      </article>
-
-      <article v-reveal class="card card--ink">
-        <h3>{{ audience.receive.title }}</h3>
-        <p class="soft">{{ audience.receive.intro }}</p>
-        <ul class="checks">
-          <li v-for="item in audience.receive.items" :key="item">{{ item }}</li>
-        </ul>
-      </article>
     </div>
   </section>
 </template>
 
 <style scoped>
 .who {
-  padding-bottom: var(--section);
+  overflow: hidden;
   background: var(--paper);
 }
 
-/* ---------- photo band ---------- */
-.band {
-  position: relative;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--on-ink);
+/* ---------- sliding strip ---------- */
+.marquee {
+  --card: clamp(220px, 22vw, 300px);
+  --gap: 1rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  /* Soft fade at both edges. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
-.band__photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 55%;
-}
-
-.band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(90deg, rgba(11, 19, 32, 0.94) 0%, rgba(11, 19, 32, 0.82) 45%, rgba(11, 19, 32, 0.45) 100%),
-    linear-gradient(0deg, rgba(11, 19, 32, 0.9) 0%, rgba(11, 19, 32, 0) 45%);
-}
-
-.band__inner {
-  position: relative;
-  z-index: 2;
-  padding-block: clamp(4.5rem, 9vw, 7rem) clamp(2.5rem, 5vw, 3.5rem);
-}
-
-.band__copy {
-  max-width: 40rem;
-}
-
-.band__copy h2 {
-  margin-top: 1rem;
-}
-
-.band__copy p {
-  margin-top: 1.1rem;
-  font-size: clamp(1rem, 1.3vw, 1.12rem);
-}
-
-/* Counterparties: one row of icon cells along the bottom of the band. */
-.band__list {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: clamp(3rem, 7vw, 5rem);
-  border-top: 1px solid var(--line-on-ink);
-}
-
-.band__list li {
+.marquee__track {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.25rem 1rem 0 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-  line-height: 1.3;
+  width: max-content;
+  /* Left to right: start one set to the left, slide right by one set. */
+  animation: who-slide 48s linear infinite;
 }
 
-.band__list li + li {
-  padding-left: 1rem;
-  border-left: 1px solid var(--line-on-ink);
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
 }
 
-.band__list .app-icon {
-  color: var(--gold);
-  font-size: 1.3rem;
+@keyframes who-slide {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.marquee__set {
+  display: flex;
+  gap: var(--gap);
+  padding-right: var(--gap);
 }
 
 /* ---------- cards ---------- */
-.who__cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: 1.25rem;
-  margin-top: clamp(-2.5rem, -3vw, -1.5rem);
+.who-card {
   position: relative;
-  z-index: 3;
-}
-
-.icons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem 1.5rem;
-  margin-top: 1.5rem;
-}
-
-.icons li {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.icons__box {
-  display: grid;
   flex: none;
+  width: var(--card);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--navy);
+  isolation: isolate;
+}
+
+.who-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.who-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Dark fade from the bottom so the name always reads. */
+.who-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 31, 56, 0) 40%, rgba(10, 31, 56, 0.88) 100%);
+}
+
+/* Groups without a photo: navy with a large line icon. */
+.who-card--icon {
+  background:
+    radial-gradient(circle at 80% 15%, rgba(53, 81, 241, 0.45), transparent 60%),
+    linear-gradient(160deg, #143a66 0%, var(--navy-deep) 100%);
+}
+
+.who-card--icon::after {
+  display: none;
+}
+
+.who-card__icon {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.4rem;
+  display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-sm);
-  background: var(--blue-tint);
-  color: var(--blue);
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 
-@media (max-width: 1020px) {
-  .band__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 1.25rem;
-  }
-
-  .band__list li:nth-child(5) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .who__cards {
-    grid-template-columns: 1fr;
-  }
+.who-card__icon .app-icon {
+  width: 32px;
+  height: 32px;
 }
 
-@media (max-width: 600px) {
-  .band__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.who-card__text {
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: #fff;
+}
+
+.who-card__text strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.who-card__text span {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* Less motion: no sliding; one set, scrolled by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  .band__list li:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
+  .marquee__track {
+    animation: none;
+    padding-inline: var(--gutter);
   }
 
-  .band__list li:nth-child(5) {
-    padding-left: 0;
-  }
-
-  .band__list li:nth-child(even) {
-    padding-left: 1rem;
-    border-left: 1px solid var(--line-on-ink);
-  }
-
-  .icons {
-    grid-template-columns: 1fr;
+  .marquee__set[aria-hidden='true'] {
+    display: none;
   }
 }
 </style>

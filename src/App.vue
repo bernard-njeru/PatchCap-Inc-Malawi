@@ -1,34 +1,33 @@
 <script setup>
-// Maintenance mode: only the navbar and a notice are shown.
-// The full landing page is unchanged in src/components. To bring it back,
-// restore the section imports and the <main> content below (see git history).
+import AudienceSection from './components/AudienceSection.vue'
+import ConsultBanner from './components/ConsultBanner.vue'
+import FaqSection from './components/FaqSection.vue'
+import FitSection from './components/FitSection.vue'
+import HeroSection from './components/HeroSection.vue'
+import ReachSection from './components/ReachSection.vue'
+import ServiceDetail from './components/ServiceDetail.vue'
+import ServicesIntro from './components/ServicesIntro.vue'
+import SiteFooter from './components/SiteFooter.vue'
 import SiteHeader from './components/SiteHeader.vue'
+import { defs } from './art/iso.js'
+import { services } from './content/malawi'
 </script>
 
 <template>
+  <a class="skip" href="#main">Skip to content</a>
+  <!-- Shared SVG definitions for the isometric illustrations. -->
+  <svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false" v-html="defs"></svg>
+
   <SiteHeader />
-  <main id="main" class="maintenance">
-    <h1>Website maintenance is ongoing</h1>
+  <main id="main">
+    <HeroSection />
+    <ServicesIntro />
+    <ReachSection />
+    <FitSection />
+    <ServiceDetail v-for="service in services" :key="service.id" :service="service" />
+    <AudienceSection />
+    <ConsultBanner />
+    <FaqSection />
   </main>
+  <SiteFooter />
 </template>
-
-<style scoped>
-.maintenance {
-  display: grid;
-  place-items: center;
-  min-height: calc(100vh - var(--header-h));
-  padding: 2rem var(--gutter);
-  text-align: center;
-}
-
-@supports (height: 100svh) {
-  .maintenance {
-    min-height: calc(100svh - var(--header-h));
-  }
-}
-
-h1 {
-  max-width: 16ch;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-}
-</style>

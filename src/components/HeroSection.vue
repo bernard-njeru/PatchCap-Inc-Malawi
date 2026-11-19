@@ -1,363 +1,339 @@
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { hero } from '../content/malawi'
-import port2000 from '../assets/images/hero-port-wide-2000.webp'
-import port1000 from '../assets/images/hero-port-wide-1000.webp'
-import truck from '../assets/images/procurement-truck-1100.webp'
+import IsoArt from './IsoArt.vue'
+import ProcessPlayer from './ProcessPlayer.vue'
+import RichTitle from './RichTitle.vue'
+import { hero, services } from '../content/malawi'
+
+// The procurement film plays large over the hero when the page opens.
+// Closing it (the button or Esc), or reaching its end, stops and removes
+// it; it then stays closed
+// for the rest of the visit, so coming back from another page won't reopen it.
+const film = services.find((s) => s.id === 'procurement')
+const KEY = 'pc-hero-film-closed'
+const showFilm = ref(false)
+
+function closeFilm() {
+  showFilm.value = false
+  try {
+    sessionStorage.setItem(KEY, '1')
+  } catch {
+    // Storage may be unavailable (private mode); closing still works.
+  }
+}
+
+const onKey = (event) => {
+  if (event.key === 'Escape' && showFilm.value) closeFilm()
+}
+
+onMounted(() => {
+  let closed = false
+  try {
+    closed = sessionStorage.getItem(KEY) === '1'
+  } catch {
+    closed = false
+  }
+  showFilm.value = !closed
+  window.addEventListener('keydown', onKey)
+})
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
   <section id="top" class="hero">
-    <!-- One full-bleed photo; a light fade on the left carries the text. -->
-    <img
-      class="hero__photo"
-      :src="port2000"
-      :srcset="`${port1000} 1000w, ${port2000} 2000w`"
-      sizes="100vw"
-      width="2000"
-      height="1493"
-      alt=""
-      fetchpriority="high"
-    />
+    <div class="hero__stage">
+      <div class="hero__grid wrap">
+        <div class="hero__copy">
+          <RichTitle as="h1" class="hero__title" :text="hero.title" />
+          <p class="hero__lede">{{ hero.lede }}</p>
+        </div>
 
-    <div class="wrap hero__inner">
-      <div class="hero__copy">
-        <h1>
-          <span class="hero__accent">{{ hero.titleAccent }}</span> {{ hero.title }}
-        </h1>
-        <p class="hero__lede">{{ hero.lede }}</p>
-        <div class="hero__cta">
-          <a class="btn btn--accent" :href="hero.primaryCta.href">
-            {{ hero.primaryCta.label }}
-            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
+        <div class="hero__art">
+          <IsoArt name="hero" />
         </div>
       </div>
 
-      <div class="hero__base">
-        <div class="panel">
-          <div class="panel__head">
-            <span class="panel__mark"><AppIcon name="globe" /></span>
-            <div>
-              <strong>{{ hero.panel.title }}</strong>
-              <span>{{ hero.panel.subtitle }}</span>
-            </div>
+      <!-- The film over the hero. Removing it from the page stops it. -->
+      <Transition name="hero-film">
+        <div v-if="showFilm" class="hero-film" role="dialog" aria-label="How procurement works: animated walkthrough">
+          <div class="hero-film__box">
+            <button type="button" class="hero-film__close" aria-label="Close the walkthrough" @click="closeFilm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+            <!-- Plays once; when it ends it closes itself. -->
+            <ProcessPlayer
+              film-only
+              once
+              @ended="closeFilm"
+              :name="film.player"
+              :steps="film.steps"
+              :labels="film.playerLabels"
+              :title="film.playerTitle"
+              :actors="film.playerActors"
+            />
           </div>
-          <ul class="panel__facts">
-            <li v-for="fact in hero.panel.facts" :key="fact.title">
-              <AppIcon :name="fact.icon" />
-              <strong>{{ fact.title }}</strong>
-              <span>{{ fact.text }}</span>
-            </li>
-          </ul>
         </div>
+      </Transition>
+    </div>
 
-        <a class="stat" :href="hero.card.href">
-          <span class="stat__text">
-            <strong>{{ hero.card.value }}</strong>
-            <span>{{ hero.card.label }}</span>
-          </span>
-          <img class="stat__thumb" :src="truck" width="1100" height="733" alt="" loading="lazy" />
-          <span class="stat__go" aria-hidden="true">
-            <svg class="ico" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </a>
+    <div class="strip">
+      <div class="wrap">
+        <p class="strip__label">{{ hero.strip.label }}</p>
+        <ul class="strip__list">
+          <li v-for="item in hero.strip.items" :key="item.label">
+            <AppIcon :name="item.icon" />
+            {{ item.label }}
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/*
-  The navbar and this section together fill exactly one screen. Sizes scale
-  with the window height (vh) so everything fits; on very short windows the
-  section grows rather than clipping.
-*/
-.hero {
-  --avail: calc(100vh - var(--header-h));
+/* Header plus this stage fill exactly one screen on desktop. */
+.hero__stage {
   position: relative;
   display: flex;
-  min-height: var(--avail);
+  align-items: center;
+  height: calc(100vh - var(--header-h));
+  min-height: 560px;
+  max-height: 960px;
   overflow: hidden;
-  background: #cfdbe6;
+  background: var(--ground);
 }
 
 @supports (height: 100svh) {
-  .hero {
-    --avail: calc(100svh - var(--header-h));
+  .hero__stage {
+    height: calc(100svh - var(--header-h));
   }
 }
 
-/* The ship sits right of centre; the cranes on the left fade under the text. */
-.hero__photo {
-  position: absolute;
-  top: 0;
-  left: 8%;
-  width: 116%;
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 62%;
-}
-
-.hero::before {
-  content: '';
+/* ---------- film overlay ---------- */
+.hero-film {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(
-      90deg,
-      var(--ground) 0%,
-      rgba(244, 244, 244, 0.94) 26%,
-      rgba(244, 244, 244, 0.6) 44%,
-      rgba(244, 244, 244, 0) 62%
-    ),
-    linear-gradient(0deg, rgba(11, 19, 32, 0.35) 0%, rgba(11, 19, 32, 0) 28%);
-}
-
-.hero__inner {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  padding-block: clamp(1.5rem, 5vh, 4rem) clamp(1.25rem, 4vh, 2.5rem);
-}
-
-/* ---------- copy ---------- */
-.hero__copy {
-  max-width: 50rem;
-  margin-block: auto;
-  padding-bottom: clamp(1.25rem, 3vh, 2.5rem);
-}
-
-/* Sets as: Cross-border procurement / and trade receivables / solutions */
-h1 {
-  max-width: 12.4em;
-  font-size: clamp(2.5rem, min(4.7vw, 8vh), 4.25rem);
-  font-weight: 750;
-  line-height: 1.02;
-  letter-spacing: -0.032em;
-  text-wrap: wrap;
-}
-
-.hero__accent {
-  color: var(--blue);
-}
-
-.hero__lede {
-  max-width: 30rem;
-  margin-top: clamp(0.9rem, 2.6vh, 1.6rem);
-  color: #2b3442;
-  font-size: clamp(1rem, min(1.4vw, 2.5vh), 1.2rem);
-  line-height: 1.55;
-}
-
-.hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  margin-top: clamp(1.1rem, 3.4vh, 2.25rem);
-}
-
-/* ---------- bottom row ---------- */
-.hero__base {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.panel {
-  width: min(640px, 58%);
-  padding: clamp(1rem, 2.4vh, 1.5rem) clamp(1.1rem, 2vw, 1.75rem);
-  border-radius: var(--r-md);
-  background: rgba(11, 19, 32, 0.9);
-  color: var(--on-ink);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2vw, 1.5rem) var(--gutter);
+  background: rgba(10, 31, 56, 0.55);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
-.panel__head {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding-bottom: clamp(0.75rem, 1.8vh, 1.1rem);
-  border-bottom: 1px solid var(--line-on-ink);
+.hero-film__box {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
 }
 
-.panel__mark {
+/* Large: as big as the hero allows. */
+.hero-film__box :deep(.film-wrap) {
+  max-width: min(100%, calc((100vh - var(--header-h) - 48px) * 1.6));
+}
+
+.hero-film__box :deep(.film) {
+  box-shadow: 0 40px 80px -30px rgba(5, 15, 30, 0.7);
+}
+
+.hero-film__close {
+  position: absolute;
+  top: -14px;
+  right: max(-14px, calc((100% - min(100%, (100vh - var(--header-h) - 48px) * 1.6)) / 2 - 14px));
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--blue);
-  font-size: 1.05rem;
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+  box-shadow: 0 8px 20px -6px rgba(5, 15, 30, 0.5);
+  transition: transform 0.2s ease;
 }
 
-.panel__head strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+.hero-film__close:hover {
+  transform: scale(1.08);
 }
 
-.panel__head span {
-  font-size: 0.85rem;
-  opacity: 0.7;
+.hero-film__close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }
 
-.panel__facts {
+.hero-film-enter-active,
+.hero-film-leave-active {
+  transition: opacity 0.35s ease;
+}
+
+.hero-film-enter-active .hero-film__box,
+.hero-film-leave-active .hero-film__box {
+  transition: transform 0.35s ease;
+}
+
+.hero-film-enter-from,
+.hero-film-leave-to {
+  opacity: 0;
+}
+
+.hero-film-enter-from .hero-film__box,
+.hero-film-leave-to .hero-film__box {
+  transform: scale(0.96);
+}
+
+/* Faint isometric grid behind the illustration. */
+.hero__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 40%;
+  background:
+    repeating-linear-gradient(30deg, transparent 0 39px, rgba(15, 42, 74, 0.05) 39px 40px),
+    repeating-linear-gradient(150deg, transparent 0 39px, rgba(15, 42, 74, 0.05) 39px 40px);
+  -webkit-mask-image: radial-gradient(ellipse at 60% 50%, #000 30%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 60% 50%, #000 30%, transparent 72%);
+  pointer-events: none;
+}
+
+.hero__grid {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: clamp(0.75rem, 1.8vh, 1.1rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
 }
 
-.panel__facts li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding-right: 1rem;
+.hero__copy {
+  padding-left: clamp(0rem, 1vw, 1rem);
 }
 
-.panel__facts li + li {
-  padding-left: 1.1rem;
-  border-left: 1px solid var(--line-on-ink);
+.hero__title {
+  font-size: clamp(2.7rem, 4.4vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
 
-.panel__facts .app-icon {
-  margin-bottom: 0.4rem;
-  color: var(--gold);
-  font-size: 1.1rem;
+.hero__lede {
+  max-width: 31rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: clamp(1.02rem, 1.3vw, 1.2rem);
+  line-height: 1.6;
 }
 
-.panel__facts strong {
-  font-size: 0.95rem;
-  font-weight: 600;
+
+
+.hero__art {
+  max-height: calc(100vh - var(--header-h) - 80px);
 }
 
-.panel__facts span {
-  font-size: 0.82rem;
-  line-height: 1.35;
-  opacity: 0.68;
+.hero__art :deep(.iso-art) {
+  max-height: inherit;
 }
 
-/* White card with a photo and an accent arrow block. */
-.stat {
-  display: flex;
-  align-items: stretch;
-  overflow: hidden;
-  border-radius: var(--r-md);
+/* ---------- strip under the hero ---------- */
+.strip {
+  padding-block: 1.75rem 2rem;
+  border-bottom: 1px solid var(--line);
   background: var(--paper);
-  box-shadow: 0 20px 40px -24px rgba(11, 19, 32, 0.6);
-  text-decoration: none;
+  text-align: center;
 }
 
-.stat__text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1rem 1.25rem;
-}
-
-.stat__text strong {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 5vh, 3rem);
+.strip__label {
+  color: var(--muted);
+  font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.stat__text span {
-  margin-top: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.stat__thumb {
-  width: clamp(120px, 12vw, 170px);
-  margin: 0.6rem 0.6rem 0.6rem 0;
-  border-radius: var(--r-sm);
-  object-fit: cover;
+.strip__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+  margin-top: 1.1rem;
 }
 
-.stat__go {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  background: var(--blue);
-  color: #fff;
-  font-size: 1.3rem;
-  transition: background-color 0.2s ease;
+.strip__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #3d4757;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.stat:hover .stat__go {
-  background: var(--blue-deep);
+.strip__list .app-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--ink);
 }
 
-.stat:hover .ico {
-  transform: translateX(3px);
-}
-
-/* Short desktop windows: the facts row goes first, the panel title stays. */
-@media (min-width: 901px) and (max-height: 760px) {
-  .panel__facts {
-    display: none;
-  }
-
-  .panel__head {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-}
-
-/* ---------- stacked layout ---------- */
 @media (max-width: 1100px) {
-  .stat__thumb {
-    display: none;
+  .strip__list {
+    justify-content: center;
   }
 }
 
-@media (max-width: 900px) {
-  .hero__photo {
-    left: 0;
-    width: 100%;
-    object-position: 46% 70%;
+@media (max-width: 960px) {
+  .hero__stage {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding-block: 2.75rem 2rem;
   }
 
-  .hero::before {
-    background: linear-gradient(
-      180deg,
-      var(--ground) 0%,
-      rgba(244, 244, 244, 0.95) 40%,
-      rgba(244, 244, 244, 0.4) 58%,
-      rgba(244, 244, 244, 0) 72%
-    );
+  .hero__stage::before {
+    inset: 45% 0 0 0;
+  }
+
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
   }
 
   .hero__copy {
-    margin-block: 0 auto;
+    padding-left: 0;
+    text-align: center;
   }
 
-  h1 {
-    font-size: clamp(2.3rem, min(9vw, 6.6vh), 3.75rem);
+  .hero__title,
+  .hero__lede {
+    margin-inline: auto;
   }
 
-  .panel {
-    display: none;
+
+  .hero__art {
+    justify-self: center;
+    width: 100%;
+    max-width: 620px;
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .strip__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1rem;
+    text-align: left;
   }
 
-  .hero__base {
-    justify-content: flex-start;
+  .strip__list li {
+    font-size: 0.88rem;
   }
 }
 </style>

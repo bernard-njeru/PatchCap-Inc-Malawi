@@ -1,8 +1,9 @@
 // All copy for the Malawi landing page lives here.
 //
-// Source: the public "Cross-Border Procurement and Trade Receivables Solutions"
-// brochure for Patch Cap Limited (Malawi). The copy is a short version of it:
-// icons, step tracks and diagrams carry the detail the brochure puts in prose.
+// Source: the public "Cross-Border Procurement and Trade Receivables
+// Solutions" brochure for Patch Cap Limited (Malawi). Internal operating
+// material (for example the four-stream brief) is NOT a source for page copy:
+// only the two brochure services are presented.
 //
 // Wording rules applied on this page (review before changing copy):
 //  - Name "Patch Cap Limited (Malawi)" wherever the text says who contracts,
@@ -13,10 +14,12 @@
 //    ("may", "ordinarily", "eligible", "approved") when shortening.
 //  - Group registrations held outside Malawi are not presented here.
 //
+// Headings mark their one accent word or phrase with *asterisks*.
 // `icon` values are names from src/components/AppIcon.vue.
+// `art` values are scene names from src/art/scenes.js.
 
-import truck from '../assets/images/procurement-truck-1100.webp'
-import documents from '../assets/images/receivables-documents-1100.webp'
+import handover700 from '../assets/images/consult-handover-700.webp'
+import handover1200 from '../assets/images/consult-handover-1200.webp'
 
 export const site = {
   entity: 'Patch Cap Limited',
@@ -26,13 +29,15 @@ export const site = {
   parentLabel: 'patchcap.net',
   termsUrl: 'https://www.patchcap.net/terms-of-use',
   privacyUrl: 'https://www.patchcap.net/privacy-policy',
-  tagline: ['Structured transactions.', 'Documented execution.', 'Cross-border capability.'],
+  tagline: 'Structured transactions. Documented execution. Cross-border capability.',
 }
 
 export const contact = {
   name: 'Innocent Chithenga',
   role: 'Country Director, Malawi',
-  email: 'innocent.chithenga@patchcap.net',
+  // Public address for the page and the enquiry form. No personal
+  // addresses on the website.
+  email: 'support@patchcap.net',
   supportEmail: 'support@patchcap.net',
   phoneDisplay: '(+265) 999-955-050',
   phoneHref: 'tel:+265999955050',
@@ -42,66 +47,91 @@ export const contact = {
 }
 
 // Navbar: the same items as the group site (patchcap.net), minus "About".
-// Home, FAQ and Contact stay on this page. Pricing and Log in go to the
-// group site, because this page has no pricing section or client login.
+// Pricing and Log in are left out on purpose.
 export const nav = [
-  { label: 'Home', href: '#top' },
-  { label: 'Pricing', href: 'https://www.patchcap.net/pricing' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Contact', href: '#enquiry' },
+  { label: 'Home', href: './' },
+  { label: 'FAQ', href: './#faq' },
+  { label: 'Contact', href: 'contact.html' },
 ]
 
-export const navCta = { label: 'Log in', href: 'https://dashboard.patchcap.net/login' }
+// Every "Discuss a transaction" button goes to the contact page on this site.
+export const primaryCta = { label: 'Discuss a transaction', href: 'contact.html' }
 
-// Footer: every section of the page.
-export const sections = [
-  { label: 'Procurement', href: '#procurement' },
-  { label: 'Receivables', href: '#receivables' },
-  { label: 'Who we work with', href: '#who' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Contact', href: '#enquiry' },
-]
 
 export const hero = {
-  titleAccent: 'Cross-border',
-  title: 'procurement and trade receivables solutions',
-  // Plain-language summary of the two services. "Buy ... and resell" is
-  // principal procurement; "buy unpaid invoices" is the receivables purchase.
-  lede: 'We buy goods overseas and resell them to Malawi businesses in kwacha. We also buy suppliers’ unpaid invoices.',
-  primaryCta: { label: 'Discuss a transaction', href: '#enquiry' },
-  // Dark panel at the bottom of the hero. Facts from the brochure only.
-  panel: {
-    title: 'Patch Cap Limited',
-    subtitle: 'Area 13, Lilongwe, Malawi',
-    facts: [
-      { icon: 'shield-check', title: 'Reviewed', text: 'Each transaction, individually' },
-      { icon: 'file-text', title: 'Documented', text: 'Defined roles and contracts' },
-      { icon: 'banknote', title: 'Priced in MWK', text: 'Agreed fixed price for goods' },
+  title: 'Cross-Border *Procurement* & Trade Receivables for Malawi.',
+  // Plain-language summary of procurement. "Pay in kwacha at a fixed price
+  // agreed upfront" is the agreed fixed MWK resale price, not a conversion.
+  lede: 'We help Malawi businesses buy goods from overseas suppliers and pay for them in Malawi kwacha, at a fixed price agreed upfront.',
+  // Strip under the hero, in the place a logo row would sit.
+  strip: {
+    label: 'Suitable procurement requirements may include',
+    items: [
+      { icon: 'cog', label: 'Industrial machinery' },
+      { icon: 'factory', label: 'Manufacturing inputs' },
+      { icon: 'tractor', label: 'Agricultural equipment' },
+      { icon: 'microscope', label: 'Medical & lab equipment' },
+      { icon: 'cpu', label: 'Technology & telecoms' },
+      { icon: 'wrench', label: 'Spare parts' },
     ],
   },
-  // Card at the bottom right, linking to the two services.
-  card: { value: '02', label: 'Defined services', href: '#services' },
 }
 
-export const intro = {
-  titleLines: ['Cross-border capability.', 'Commercial execution.'],
-  text: 'Patch Cap is a cross-border commercial infrastructure group. Patch Cap Limited is its Malawi entity, with two defined services.',
+export const servicesIntro = {
+  title: 'Two defined *services*',
+  text: 'Patch Cap Limited is the Patch Cap group’s Malawi entity.',
   cards: [
     {
       number: '01',
-      tag: 'For Malawi businesses',
+      audience: 'For Malawi businesses',
       title: 'Cross-border principal procurement',
-      text: 'Goods bought from approved international suppliers and resold to you at a fixed MWK price.',
+      text: 'Goods bought from approved international suppliers and resold to you at an agreed fixed MWK price.',
       href: '#procurement',
-      image: { src: truck, alt: 'Container truck on a rural highway' },
+      art: 'procurement',
     },
     {
       number: '02',
-      tag: 'For international suppliers',
+      audience: 'For international suppliers',
       title: 'Purchase of qualifying trade receivables',
-      text: 'An existing receivable from an eligible Malawi business, purchased at an agreed value.',
+      text: 'An existing receivable owed by an eligible Malawi business, purchased at an agreed value.',
       href: '#receivables',
-      image: { src: documents, alt: 'Two people exchanging a document folder across a desk' },
+      art: 'receivables',
+    },
+  ],
+}
+
+export const reach = {
+  title: 'A broader group. A defined *Malawi* offering.',
+  text: 'Connecting Malawi requirements with overseas suppliers, counterparties and payment infrastructure.',
+  office: { title: 'Patch Cap Limited', text: 'Area 13, Lilongwe' },
+  legend: ['International suppliers', 'Malawi office'],
+}
+
+export const fit = {
+  title: 'When to choose *procurement* or *receivables*',
+  text: 'It depends on whether the goods have already been bought.',
+  panels: [
+    {
+      art: 'fitGoods',
+      title: 'Choose procurement when',
+      href: '#procurement',
+      items: [
+        'The goods are not yet bought',
+        'You have a preferred supplier',
+        'You want an agreed MWK price',
+        'You will ordinarily be importer of record',
+      ],
+    },
+    {
+      art: 'fitInvoice',
+      title: 'Choose receivables when',
+      href: '#receivables',
+      items: [
+        'The goods are already delivered',
+        'The supplier holds an unpaid invoice',
+        'The Malawi customer acknowledges it',
+        'The supplier will sell and assign it',
+      ],
     },
   ],
 }
@@ -109,214 +139,216 @@ export const intro = {
 export const services = [
   {
     id: 'procurement',
-    number: '01',
-    theme: 'light',
-    title: 'Cross-border principal procurement',
-    lead: 'Patch Cap Limited (Malawi) buys goods from approved international suppliers and resells them to eligible Malawi businesses at an agreed fixed MWK price.',
+    band: 'navy',
+    art: 'roadBand',
+    title: 'Cross-border principal *procurement*',
+    lead: 'Patch Cap Limited (Malawi) purchases specified goods from approved international suppliers and separately resells them to you at an agreed fixed MWK price.',
+    stepsTitle: 'How procurement *works*',
+    // Animated explainer (src/art/flows.js) in place of a static diagram.
+    player: 'procurement',
+    playerLabels: {
+      supplier: 'International supplier',
+      patchcap: 'Patch Cap Limited (Malawi)',
+      customer: 'Malawi customer',
+      supplierLink: 'Sale of goods',
+      customerLink: 'Separate resale in MWK',
+      road: 'Goods may ship directly to you',
+    },
+    // Who acts in each step, as shown on the film's caption card.
+    playerActors: {
+      customer: { icon: 'user', label: 'Customer' },
+      patchcap: { logo: true, label: 'Patch Cap' },
+      supplier: { icon: 'factory', label: 'Supplier' },
+    },
+    // The film's title card and end card.
+    playerTitle: {
+      company: 'Patch Cap',
+      country: 'Malawi',
+      lines: [{ text: 'How overseas' }, { text: 'procurement works' }, { pre: 'with ', brand: 'Patch Cap Malawi' }],
+      plain: 'how overseas procurement works with Patch Cap Malawi',
+      endLine: 'Structured transactions. Documented execution.',
+      endSub: 'Patch Cap Limited (Malawi)',
+    },
+    // `actor` is who acts in the step (shown on the film's caption card);
+    // `detail` is the fuller line under the step title.
     steps: [
-      { icon: 'search', title: 'You identify the requirement', text: 'The goods you need and your preferred supplier.' },
-      { icon: 'shield-check', title: 'Patch Cap reviews', text: 'Customer, supplier, goods, pricing and compliance.' },
+      {
+        icon: 'search',
+        actor: 'customer',
+        title: 'You identify the requirement',
+        text: 'The goods you need, and your preferred supplier.',
+        detail: 'You identify the goods your business needs and may introduce your preferred international supplier.',
+      },
+      {
+        icon: 'shield-check',
+        actor: 'patchcap',
+        title: 'Patch Cap reviews',
+        text: 'Customer, supplier, goods, pricing and compliance.',
+        detail: 'Patch Cap assesses the customer, supplier, goods, pricing, documents, delivery arrangements and compliance requirements.',
+      },
       {
         icon: 'handshake',
+        actor: 'patchcap',
         title: 'Purchase as principal',
-        text: 'Patch Cap Limited (Malawi) contracts with the supplier, and the supplier is paid.',
+        text: 'Patch Cap Limited (Malawi) contracts with and pays the supplier.',
+        detail: 'If the transaction is approved, Patch Cap Limited (Malawi) contracts with the supplier as purchaser and pays the agreed price.',
       },
-      { icon: 'banknote', title: 'Resale in MWK', text: 'The goods are resold to you at the agreed fixed price.' },
+      {
+        icon: 'banknote',
+        actor: 'customer',
+        title: 'Resale in MWK',
+        text: 'The goods are resold to you at the agreed fixed price.',
+        detail: 'You buy the goods from Patch Cap Limited (Malawi) under documented terms, at an agreed fixed MWK price.',
+      },
       {
         icon: 'truck',
+        actor: 'supplier',
         title: 'Delivery',
         text: 'The supplier may ship directly to you, ordinarily as importer of record.',
-      },
-    ],
-    flow: {
-      title: 'Who contracts with whom',
-      parties: [
-        { name: 'International Supplier', role: 'Contractual seller', tone: 'plain' },
-        { name: 'Patch Cap Limited (Malawi)', role: 'Purchaser and reseller', tone: 'accent' },
-        { name: 'Malawi Customer', role: 'Purchaser / importer', tone: 'solid' },
-      ],
-      links: [{ forward: 'Sale of goods' }, { forward: 'Separate resale' }],
-      bracket: 'Physical shipment may move directly to the customer',
-    },
-    aside: {
-      style: 'chips',
-      tone: 'ground',
-      title: 'Goods may include',
-      items: [
-        { icon: 'cog', label: 'Industrial machinery' },
-        { icon: 'factory', label: 'Manufacturing inputs' },
-        { icon: 'tractor', label: 'Agricultural equipment' },
-        { icon: 'microscope', label: 'Medical and lab equipment' },
-        { icon: 'cpu', label: 'Technology and telecoms' },
-        { icon: 'wrench', label: 'Spare parts' },
-        { icon: 'package', label: 'Other business goods' },
-      ],
-    },
-    panels: [
-      {
-        tone: 'ink',
-        title: 'Patch Cap’s role',
-        items: [
-          'Buys the goods for its own account',
-          'Contracts with the supplier as purchaser',
-          'Becomes the customer’s contractual seller',
-          'Maintains the transaction documents',
-        ],
-      },
-      {
-        tone: 'paper',
-        title: 'The customer’s role',
-        items: [
-          'Provides product and supplier details',
-          'Accepts the agreed MWK price and terms',
-          'Provides corporate and transaction documents',
-          'Handles permits, customs, duties and taxes as importer of record, where applicable',
-        ],
+        detail: 'The supplier may ship directly to you. You will ordinarily be the consignee and importer of record.',
       },
     ],
   },
   {
     id: 'receivables',
-    number: '02',
-    theme: 'dark',
-    title: 'Purchase of qualifying trade receivables',
-    lead: 'Where an international supplier has delivered and holds a genuine receivable from an eligible Malawi business, Patch Cap Limited (Malawi) may purchase that receivable at an agreed value.',
+    band: 'sky',
+    art: 'invoiceBand',
+    title: 'Purchase of qualifying trade *receivables*',
+    lead: 'Where a supplier has delivered and holds a genuine receivable from an eligible Malawi business, Patch Cap Limited (Malawi) may purchase it at an agreed value.',
+    stepsTitle: 'How a receivables purchase *works*',
+    // Animated explainer on the same set as procurement (src/art/scripts.js).
+    player: 'receivables',
+    playerLabels: {
+      supplier: 'International supplier',
+      patchcap: 'Patch Cap Limited (Malawi)',
+      customer: 'Malawi customer',
+      invoiceLink: 'Unpaid invoice',
+      supplierLink: 'Sells and assigns the receivable',
+      customerLink: 'Pays under approved terms',
+      price: 'Agreed purchase price',
+    },
+    playerTitle: {
+      company: 'Patch Cap',
+      country: 'Malawi',
+      lines: [{ text: 'How a receivables' }, { text: 'purchase works' }, { pre: 'with ', brand: 'Patch Cap Malawi' }],
+      plain: 'how a receivables purchase works with Patch Cap Malawi',
+      endLine: 'Structured transactions. Documented execution.',
+      endSub: 'Patch Cap Limited (Malawi)',
+    },
+    playerActors: {
+      customer: { icon: 'user', label: 'Customer' },
+      patchcap: { logo: true, label: 'Patch Cap' },
+      supplier: { icon: 'factory', label: 'Supplier' },
+    },
     steps: [
-      { icon: 'receipt', title: 'An obligation already exists', text: 'The Malawi customer has bought, and payment is owed.' },
-      { icon: 'file-search', title: 'Patch Cap verifies', text: 'Supplier, customer, invoice, amount and assignability.' },
+      {
+        icon: 'receipt',
+        actor: 'customer',
+        title: 'An obligation exists',
+        text: 'The Malawi customer has bought, and payment is owed.',
+        detail: 'The Malawi customer has already bought goods or services from the supplier, and a genuine payment obligation exists.',
+      },
+      {
+        icon: 'file-search',
+        actor: 'patchcap',
+        title: 'Patch Cap verifies',
+        text: 'Supplier, customer, invoice, amount and assignability.',
+        detail: 'Patch Cap reviews the supplier, customer, invoice, amount, currency, maturity, assignability and settlement readiness.',
+      },
       {
         icon: 'pen-line',
-        title: 'Supplier sells and assigns',
-        text: 'The supplier signs the sale and assignment with Patch Cap Limited (Malawi).',
+        actor: 'supplier',
+        title: 'Sale and assignment',
+        text: 'The supplier sells and assigns the receivable.',
+        detail: 'If the transaction is approved, the supplier sells and assigns the receivable to Patch Cap Limited (Malawi).',
       },
-      { icon: 'banknote', title: 'Supplier is paid', text: 'The agreed purchase price goes to the verified supplier.' },
+      {
+        icon: 'banknote',
+        actor: 'patchcap',
+        title: 'Supplier is paid',
+        text: 'The agreed purchase price goes to the verified supplier.',
+        detail: 'Patch Cap Limited (Malawi) pays the agreed purchase price to the verified supplier.',
+      },
       {
         icon: 'landmark',
+        actor: 'customer',
         title: 'Customer pays',
         text: 'The Malawi customer pays Patch Cap Limited (Malawi) under the approved terms.',
-      },
-    ],
-    flow: {
-      title: 'How ownership and payment move',
-      parties: [
-        { name: 'International Supplier', role: 'Seller of the existing payment right', tone: 'plain' },
-        { name: 'Patch Cap Limited (Malawi)', role: 'Purchaser and new owner', tone: 'accent' },
-        { name: 'Malawi Customer', role: 'Debtor acknowledges assignment', tone: 'solid' },
-      ],
-      links: [
-        { forward: 'Sells and assigns the receivable', back: 'Agreed purchase price' },
-        { back: 'Pays under the approved settlement terms' },
-      ],
-    },
-    aside: {
-      style: 'checks',
-      tone: 'ink-soft',
-      title: 'A qualifying receivable is ordinarily',
-      items: [
-        'Existing, not future or speculative',
-        'Genuine, with a real underlying obligation',
-        'Documented and verifiable',
-        'Owned by the seller',
-        'Legally assignable',
-        'Undisputed, with no competing claims',
-        'Acknowledged by the Malawi customer',
-        'Backed by a credible payment arrangement',
-      ],
-    },
-    panels: [
-      {
-        tone: 'ink-soft',
-        title: 'An outright purchase',
-        text: 'Patch Cap Limited (Malawi) buys a payment right that already exists, becomes its owner and collects it for its own account.',
-      },
-      {
-        tone: 'blue',
-        title: 'Who may introduce it',
-        items: ['The international supplier', 'The Malawi customer', 'An approved intermediary'],
-        footer: 'The supplier must take part directly in the sale and assignment.',
+        detail: 'The Malawi customer acknowledges the assignment and pays Patch Cap Limited (Malawi) under the approved settlement terms.',
       },
     ],
   },
 ]
 
 export const audience = {
-  tag: 'Who we work with',
-  title: 'Corporate and institutional counterparties',
-  text: 'Businesses with genuine, documented cross-border requirements.',
+  title: 'Who we *work with*',
+  // One sliding strip: photo cards (brochure photos) and icon cards.
   groups: [
-    { icon: 'ship', label: 'Importers' },
-    { icon: 'factory', label: 'Manufacturers' },
-    { icon: 'boxes', label: 'Distributors' },
-    { icon: 'sprout', label: 'Agriculture and industry' },
-    { icon: 'heart-pulse', label: 'Healthcare and technology' },
-    { icon: 'globe', label: 'International suppliers' },
-    { icon: 'briefcase', label: 'Treasury and procurement teams' },
+    { label: 'Importers', note: 'Goods needed from overseas', image: 'importers', alt: 'Container truck on a highway through green hills' },
+    { label: 'Manufacturers', note: 'Machinery and production inputs', image: 'manufacturers', alt: 'Steel coil running through a factory production line' },
+    { label: 'Agricultural and industrial businesses', note: 'Equipment and inputs', icon: 'sprout' },
+    { label: 'Distributors', note: 'Stock for the Malawi market', image: 'distributors', alt: 'Worker loading boxes into a van at a warehouse' },
+    { label: 'Healthcare and technology companies', note: 'Medical, lab and telecoms equipment', icon: 'heart-pulse' },
+    { label: 'International suppliers', note: 'Selling into Malawi', image: 'suppliers', alt: 'Bow of a loaded container ship at sea' },
+    { label: 'Treasury and procurement teams', note: 'Structured cross-border purchasing', icon: 'calculator' },
   ],
-  assesses: {
-    title: 'What Patch Cap may assess',
-    items: [
-      { icon: 'users', label: 'Counterparty eligibility' },
-      { icon: 'handshake', label: 'Commercial substance' },
-      { icon: 'badge-check', label: 'Supplier and beneficiary' },
-      { icon: 'package', label: 'Goods or receivable' },
-      { icon: 'file-text', label: 'Documentation' },
-      { icon: 'calculator', label: 'Pricing and economics' },
-      { icon: 'wallet', label: 'Settlement readiness' },
-      { icon: 'scale', label: 'Legal, tax and customs' },
-      { icon: 'shield', label: 'Credit and integrity' },
-      { icon: 'settings', label: 'Operational capacity' },
-    ],
-  },
-  receive: {
-    title: 'What clients receive',
-    intro: 'For approved opportunities:',
-    items: [
-      'A defined commercial structure',
-      'Documented counterparty roles',
-      'Coordinated cross-border execution',
-      'Transaction-level review and controls',
-      'Defined payment and settlement mechanics',
-    ],
+}
+
+
+
+export const consult = {
+  title: 'Discuss a qualifying transaction',
+  text: 'Patch Cap evaluates each proposed transaction individually.',
+  image: {
+    src: handover1200,
+    srcset: `${handover700} 700w, ${handover1200} 1200w`,
+    alt: 'A document folder handed across a desk',
   },
 }
 
 export const faq = {
-  title: 'Before you get in touch',
+  title: 'Have questions? We have *answers*',
   items: [
     {
-      q: 'How do the two services differ?',
-      a: [
-        'Procurement is for goods a Malawi business still needs to buy. A receivables purchase is for goods already delivered, where the supplier holds a genuine unpaid receivable.',
-      ],
-    },
-    {
       q: 'Who handles shipping and customs?',
-      a: [
-        'The supplier may ship directly to the Malawi customer, who ordinarily acts as importer of record and handles permits, clearance, duties and taxes where applicable.',
-      ],
+      a: 'The supplier may ship directly to the Malawi customer, who ordinarily acts as importer of record and handles permits, clearance, duties and taxes where applicable.',
     },
     {
       q: 'What does the Malawi customer pay in?',
-      a: [
-        'Procured goods are resold at an agreed fixed MWK price. Assigned receivables are paid under the approved assignment and settlement terms.',
-      ],
+      a: 'Procured goods are resold at an agreed fixed MWK price. Assigned receivables are paid under the approved assignment and settlement terms.',
+    },
+    {
+      q: 'Who may introduce a receivable?',
+      a: 'The international supplier that owns it, the Malawi customer that owes it, or an approved professional or commercial intermediary. The supplier must take part directly in the sale and assignment.',
     },
     {
       q: 'Is a transaction approved once I enquire?',
-      a: [
-        'No. Each transaction is evaluated individually and remains subject to eligibility review, due diligence, documentation and applicable legal and regulatory requirements.',
-      ],
+      a: 'No. Each transaction is evaluated individually and remains subject to eligibility review, due diligence, documentation and applicable legal and regulatory requirements.',
     },
   ],
 }
 
 export const enquiry = {
-  title: 'Discuss a qualifying transaction',
-  intro: 'Each proposed transaction is evaluated individually.',
-  formTitle: 'Initial discussion',
-  formIntro: 'Share what you have now. We will ask for anything else as the review progresses.',
-  partyTypes: ['Malawi business', 'International supplier', 'Intermediary'],
-  serviceOptions: ['Principal procurement', 'Trade receivables', 'Not sure yet'],
+  label: 'Contact',
+  title: 'How can we help you today?',
+  intro: 'Our Lilongwe team is just a message or call away.',
+  messagePlaceholder: 'The goods you need, or the receivable you hold, and anything else we should know…',
+  // Dialling codes for the phone field; Malawi first (the default).
+  dialCodes: [
+    { country: 'Malawi', code: '+265' },
+    { country: 'South Africa', code: '+27' },
+    { country: 'Zambia', code: '+260' },
+    { country: 'Tanzania', code: '+255' },
+    { country: 'Kenya', code: '+254' },
+    { country: 'Mozambique', code: '+258' },
+    { country: 'Zimbabwe', code: '+263' },
+    { country: 'United Arab Emirates', code: '+971' },
+    { country: 'India', code: '+91' },
+    { country: 'China', code: '+86' },
+    { country: 'United Kingdom', code: '+44' },
+    { country: 'Germany', code: '+49' },
+    { country: 'United States', code: '+1' },
+  ],
 }
 
 export const legal = {
